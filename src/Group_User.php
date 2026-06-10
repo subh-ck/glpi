@@ -902,6 +902,12 @@ class Group_User extends CommonDBRelation
         Group::updateLastGroupChange();
     }
 
+    #[Override]
+    protected static function itemTypeRequiresReauthentication(): bool
+    {
+        return true;
+    }
+
     /**
      * Get parents members for a given group
      *
