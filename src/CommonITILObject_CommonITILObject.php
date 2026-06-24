@@ -137,6 +137,52 @@ abstract class CommonITILObject_CommonITILObject extends CommonDBRelation
     public static function processMassiveActionsForOneItemtype(MassiveAction $ma, CommonDBTM $item, array $ids)
     {
         switch ($ma->getAction()) {
+            case 'unlink':
+                $input = $ma->getInput();
+                $source_itemtype = $input['source_itemtype'] ?? '';
+                $source_items_id = (int) ($input['source_items_id'] ?? 0);
+
+                if (!is_string($source_itemtype) || !is_a($source_itemtype, CommonITILObject::class, true)) {
+                    foreach ($ids as $id) {
+                        $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
+                    }
+                    return;
+                }
+
+                $link_class = self::getLinkClass($source_itemtype, $item::class);
+
+                foreach ($ids as $id) {
+                    if ($link_class === null || $source_items_id <= 0) {
+                        $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
+                        continue;
+                    }
+                    if ($item->can($id, READ)) {
+                        $link = getItemForItemtype($link_class);
+                        if ($link === false) {
+                            $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
+                            continue;
+                        }
+                        $criteria = [
+                            $source_itemtype::getForeignKeyField() => $source_items_id,
+                            $item::class::getForeignKeyField()     => $id,
+                        ];
+                        if ($link->getFromDBByCrit($criteria)) {
+                            if ($link->delete(['id' => $link->getID()])) {
+                                $ma->itemDone($item::class, $id, MassiveAction::ACTION_OK);
+                            } else {
+                                $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
+                                $ma->addMessage($link->getErrorMessage(ERROR_ON_ACTION));
+                            }
+                        } else {
+                            $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
+                        }
+                    } else {
+                        $ma->itemDone($item::class, $id, MassiveAction::ACTION_NORIGHT);
+                        $ma->addMessage($item->getErrorMessage(ERROR_RIGHT));
+                    }
+                }
+                return;
+
             case 'add':
                 $input = $ma->getInput();
 
