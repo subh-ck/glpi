@@ -156,7 +156,18 @@ abstract class CommonITILObject_CommonITILObject extends CommonDBRelation
                         $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
                         continue;
                     }
-                    if ($item->can($id, READ)) {
+                    if ($link->getFromDBByCrit($criteria)) {
+                        if ($link->can($link->getID(), DELETE)) {
+                            if ($link->delete(['id' => $link->getID()])) {
+                                $ma->itemDone($item::class, $id, MassiveAction::ACTION_OK);
+                            } else {
+                                $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
+                                $ma->addMessage($link->getErrorMessage(ERROR_ON_ACTION));
+                            }
+                        } else {
+                            $ma->itemDone($item::class, $id, MassiveAction::ACTION_NORIGHT);
+                            $ma->addMessage($link->getErrorMessage(ERROR_RIGHT));
+                        }
                         $link = getItemForItemtype($link_class);
                         if ($link === false) {
                             $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
