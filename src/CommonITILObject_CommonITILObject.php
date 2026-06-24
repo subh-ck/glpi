@@ -151,11 +151,14 @@ abstract class CommonITILObject_CommonITILObject extends CommonDBRelation
 
                 $link_class = self::getLinkClass($source_itemtype, $item::class);
 
-                foreach ($ids as $id) {
-                    if ($link_class === null || $source_items_id <= 0) {
+                if ($link_class === null || $source_items_id <= 0) {
+                    foreach ($ids as $id) {
                         $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
-                        continue;
                     }
+                    return;
+                }
+
+                foreach ($ids as $id) {
                     if ($link->getFromDBByCrit($criteria)) {
                         if ($link->can($link->getID(), DELETE)) {
                             if ($link->delete(['id' => $link->getID()])) {
