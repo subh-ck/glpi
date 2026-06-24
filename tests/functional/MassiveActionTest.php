@@ -611,6 +611,46 @@ class MassiveActionTest extends DbTestCase
         $this->assertSame(1, countElementsInTable($target_itemtype::getTable(), ['id' => $target->getID(), 'is_deleted' => 0]));
     }
 
+    #[DataProvider('unlinkProvider')]
+    public function testUnlinkMassiveActionNoRight(string $source_itemtype, string $target_itemtype, string $link_class): void
+    {
+        $this->login('glpi', 'glpi');
+
+        $source = $this->createItem($source_itemtype, ['name' => 'source', 'content' => 'content']);
+        $target = $this->createItem($target_itemtype, ['name' => 'target', 'content' => 'content']);
+        $this->createItem($link_class, [
+            $source_itemtype::getForeignKeyField() => $source->getID(),
+            $target_itemtype::getForeignKeyField() => $target->getID(),
+        ]);
+
+        // canDeleteItem() on the link allows deletion if EITHER linked item can be
+        // updated. Strip UPDATE from both sides so therights check fails
+        // and the action returns ACTION_NORIGHT.
+        $old_source_right = $_SESSION['glpiactiveprofile'][$source_itemtype::$rightname] ?? 0;
+        $old_target_right = $_SESSION['glpiactiveprofile'][$target_itemtype::$rightname] ?? 0;
+        $_SESSION['glpiactiveprofile'][$source_itemtype::$rightname] = 0;
+        $_SESSION['glpiactiveprofile'][$target_itemtype::$rightname] = 0;
+
+        $this->processMassiveActionsForOneItemtype(
+            'unlink',
+            $target,
+            [$target->getID()],
+            ['source_itemtype' => $source_itemtype, 'source_items_id' => $source->getID()],
+            0,
+            1,
+            $link_class
+        );
+
+        $_SESSION['glpiactiveprofile'][$source_itemtype::$rightname] = $old_source_right;
+        $_SESSION['glpiactiveprofile'][$target_itemtype::$rightname] = $old_target_right;
+
+        // Link must still exist, nothing was deleted.
+        $this->assertSame(1, countElementsInTable($link_class::getTable(), [
+            $source_itemtype::getForeignKeyField() => $source->getID(),
+            $target_itemtype::getForeignKeyField() => $target->getID(),
+        ]));
+    }
+
     protected function resolveTicketsProvider()
     {
         $ticket = new Ticket();
