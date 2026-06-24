@@ -166,10 +166,13 @@ abstract class CommonITILObject_CommonITILObject extends CommonDBRelation
                     return;
                 }
 
+                $source_fk = $source_itemtype::getForeignKeyField();
+                $target_fk = $item::class::getForeignKeyField();
+
                 foreach ($ids as $id) {
                     $criteria = [
-                        $source_itemtype::getForeignKeyField() => $source_items_id,
-                        $item::class::getForeignKeyField()     => $id,
+                        $source_fk => $source_items_id,
+                        $target_fk => $id,
                     ];
                     if ($link->getFromDBByCrit($criteria)) {
                         if ($link->can($link->getID(), DELETE)) {
