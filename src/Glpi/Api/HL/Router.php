@@ -187,8 +187,8 @@ EOT;
             ],
             [
                 'api_version' => '2',
-                'version' => '2.3.0',
-                'endpoint' => $CFG_GLPI['url_base'] . '/api.php/v2.3',
+                'version' => '2.4.0',
+                'endpoint' => $CFG_GLPI['url_base'] . '/api.php/v2.4',
             ],
         ];
     }
