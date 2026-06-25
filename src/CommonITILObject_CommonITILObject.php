@@ -188,6 +188,7 @@ abstract class CommonITILObject_CommonITILObject extends CommonDBRelation
                         }
                     } else {
                         $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
+                        $ma->addMessage($link->getErrorMessage(ERROR_NOT_FOUND));
                     }
                 }
                 return;
