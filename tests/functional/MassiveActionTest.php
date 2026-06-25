@@ -624,7 +624,7 @@ class MassiveActionTest extends DbTestCase
         ]);
 
         // canDeleteItem() on the link allows deletion if EITHER linked item can be
-        // updated. Strip UPDATE from both sides so therights check fails
+        // updated. Strip UPDATE from both sides so the rights check fails
         // and the action returns ACTION_NORIGHT.
         $old_source_right = $_SESSION['glpiactiveprofile'][$source_itemtype::$rightname] ?? 0;
         $old_target_right = $_SESSION['glpiactiveprofile'][$target_itemtype::$rightname] ?? 0;
