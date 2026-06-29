@@ -42,5 +42,6 @@ final class Article
         public readonly string $illustration,
         public readonly string $link,
         public readonly bool $is_current = false,
+        public readonly bool $is_draft = false,
     ) {}
 }
