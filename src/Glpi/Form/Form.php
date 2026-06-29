@@ -417,7 +417,17 @@ final class Form extends CommonDBTM implements
             );
 
             // Do not keep half updated data
-            $DB->rollback();
+            try {
+                $DB->rollback();
+            } catch (Throwable $rollback_e) {
+                // Catch rollback failures so the original exception is propagated
+
+                global $PHPLOGGER;
+                $PHPLOGGER->error(
+                    'An error occurred during DB transaction rollback.',
+                    ['exception' => $rollback_e]
+                );
+            }
 
             // Propagate exception to ensure the server return an error code
             throw $e;
