@@ -37,8 +37,6 @@ require_once(__DIR__ . '/_check_webserver_config.php');
 
 use Glpi\Event;
 
-Session::checkRight("group", READ);
-
 if (empty($_GET["id"])) {
     $_GET["id"] = "";
 }
@@ -98,8 +96,9 @@ if (isset($_POST["add"])) {
         //TRANS: %s is the user login
         sprintf(__('%s updates an item'), $_SESSION["glpiname"])
     );
-    Html::back();
+    Html::redirect(User::getFormURLWithID($_POST["id"]));
 } elseif (isset($_GET['_in_modal'])) {
+    $group->check($_GET["id"], READ);
     Html::popHeader(Group::getTypeName(Session::getPluralNumber()), in_modal: true);
     $group->showForm($_GET["id"]);
     Html::popFooter();
@@ -117,6 +116,7 @@ if (isset($_POST["add"])) {
     );
     $group->redirectToList();
 } else {
+    // Right and re-authentication checks are performed inside displayFullPageForItem().
     $menus = ["admin", "group"];
     Group::displayFullPageForItem($_GET["id"], $menus, [
         'formoptions'  => "data-track-changes=true",
