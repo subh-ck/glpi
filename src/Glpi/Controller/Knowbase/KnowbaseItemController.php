@@ -72,8 +72,7 @@ final class KnowbaseItemController extends AbstractController
         $kbitem = new KnowbaseItem();
         if (!$kbitem->getFromDB($id)) {
             throw new NotFoundHttpException();
-        }
-        if (!$kbitem->can($id, READ)) {
+        } elseif (!$kbitem->canViewItem()) {
             throw new AccessDeniedHttpException();
         }
 
