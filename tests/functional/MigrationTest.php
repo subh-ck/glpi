@@ -40,11 +40,13 @@ use CronTask;
 use DBmysql;
 use Glpi\DBAL\Parts\BasePart;
 use Glpi\DBAL\QuerySubQuery;
+use Glpi\Exception\Database\QueryException;
 use Glpi\Progress\AbstractProgressIndicator;
 use Glpi\Socket;
 use Glpi\Tests\DbTestCase;
 use LogicException;
 use Migration;
+use mysqli_result;
 use mysqli_stmt;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -850,7 +852,10 @@ class MigrationTest extends DbTestCase
             },
             '_mock_doQuery' => function ($query) {
                 // Make DbUtils::isIndex return false
-                return $query !== 'SHOW INDEX FROM `glpi_oldtable`';
+                if ($query === 'SHOW INDEX FROM `glpi_oldtable`') {
+                    throw new QueryException('mocked query failure');
+                }
+                return true;
             },
         ]);
 
@@ -1513,7 +1518,7 @@ class MigrationTest extends DbTestCase
                 parent::__construct();
             }
 
-            public function doQuery(BasePart|string $query)
+            public function doQuery(BasePart|string $query): true|mysqli_result
             {
                 $this->_queries[] = ['sql' => $query];
                 if (isset($this->_mock_options['_mock_doQuery'])) {
@@ -1689,14 +1694,18 @@ class MigrationTest extends DbTestCase
 
             protected function hasKey($table, $indexname): bool
             {
-                $result = $this->getMockedDb()->doQuery("SHOW INDEX FROM `$table`");
+                try {
+                    $result = $this->getMockedDb()->doQuery("SHOW INDEX FROM `$table`");
 
-                if ($result && $this->getMockedDb()->numrows($result)) {
-                    while ($data = $this->getMockedDb()->fetchAssoc($result)) {
-                        if ($data["Key_name"] === $indexname) {
-                            return true;
+                    if ($this->getMockedDb()->numrows($result)) {
+                        while ($data = $this->getMockedDb()->fetchAssoc($result)) {
+                            if ($data["Key_name"] === $indexname) {
+                                return true;
+                            }
                         }
                     }
+                } catch (QueryException) {
+                    //do nothing.
                 }
                 return false;
             }

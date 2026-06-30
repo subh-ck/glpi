@@ -34,6 +34,7 @@
 
 namespace tests\units;
 
+use Glpi\DBAL\Parts\Select;
 use Glpi\DBAL\QueryExpression;
 use Glpi\DBAL\QueryParam;
 use Glpi\DBAL\QuerySubQuery;
@@ -450,7 +451,7 @@ class DBTest extends GLPITestCase
     {
         $db = new \DB();
 
-        $select = (new \Glpi\DBAL\Parts\Select())
+        $select = (new Select())
             ->setQuery('SELECT ? AS `value`')
             ->setParams([42]);
 

@@ -2196,7 +2196,7 @@ DIFF,
                 return true;
             }
 
-            public function doQuery(BasePart|string $query)
+            public function doQuery(BasePart|string $query): true|mysqli_result
             {
                 if (isset($this->_mock_options['_mock_doQuery'])) {
                     return is_callable($this->_mock_options['_mock_doQuery'])

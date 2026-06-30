@@ -42,6 +42,7 @@ use Glpi\DBAL\QueryParam;
 use Glpi\DBAL\QuerySubQuery;
 use Glpi\DBAL\QueryUnion;
 use Glpi\Debug\Profile;
+use Glpi\Exception\Database\QueryException;
 use Glpi\Exception\Database\StatementException;
 use Glpi\System\Requirement\DbTimezones;
 use Glpi\Toolbox\SanitizedStringsDecoder;
@@ -427,7 +428,7 @@ class DBmysql
         } else {
             $res = $this->dbh->query($query);
             if (!$res) {
-                throw new RuntimeException(
+                throw new QueryException(
                     sprintf(
                         'MySQL query error: %s (%d) in SQL query "%s".',
                         $this->dbh->error,
@@ -499,7 +500,7 @@ class DBmysql
     {
         $res = $this->dbh->prepare($query);
         if (!$res) {
-            throw new RuntimeException(
+            throw new StatementException(
                 sprintf(
                     'MySQL prepare error: %s (%d) in SQL query "%s".',
                     $this->dbh->error,
